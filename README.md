@@ -2,6 +2,8 @@
 
 **Stop shipping inaccessible UI.** WCAG 2.2 enforcement for Claude Code, Cursor, Codex, Copilot, and every agent that reads the Agent Skills standard.
 
+![demo — ramp auditing a page and checking contrast](assets/demo.gif)
+
 ```
 95.9% of home pages fail WCAG.          — WebAIM Million, 2026
 ```
@@ -66,6 +68,15 @@ git clone https://github.com/arxhr007/ramp ~/.cursor/skills/ramp
 Or with the skills CLI: `npx skills add arxhr007/ramp`
 
 No dependencies, no build step, no API keys. The scripts need only Node.js (18+).
+
+## Try it in 10 seconds
+
+The repo ships with a deliberately inaccessible demo page. After cloning:
+
+```bash
+node scripts/audit-html.mjs example/    # 21 findings, triaged by fix-autonomy
+node scripts/contrast.mjs "#9ca3af" "#ffffff"
+```
 
 ## What it looks like
 

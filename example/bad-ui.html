@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+  Deliberately inaccessible demo page — scan it:
+    node scripts/audit-html.mjs example/
+  Every finding in this file is intentional. Don't fix this file;
+  it's the test fixture for the analyzer.
+-->
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Checkout — Shoply</title>
+</head>
+<body>
+
+  <div class="nav">
+    <div onclick="goHome()" tabindex="2" class="logo">Shoply</div>
+    <div onclick="openCart()" class="nav-link">Cart (2)</div>
+  </div>
+
+  <h1>Checkout</h1>
+  <h4>Payment details</h4>
+
+  <img src="hero-sale.jpg">
+  <img src="badge-trust.png" alt="IMG_0042.png">
+
+  <form action="/pay" method="post">
+    <input type="text" placeholder="Card number">
+    <input type="text" placeholder="MM/YY">
+    <input type="text" placeholder="CVC">
+
+    <label>Email</label>
+    <input type="email" autocomplete="off">
+
+    <button><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/></svg></button>
+    <button type="submit">Pay $49.99</button>
+  </form>
+
+  <a href="/continue-shopping"><svg viewBox="0 0 24 24"><path d="M2 2h20v20H2z"/></svg></a>
+  <a href="#" onclick="applyCoupon()">Apply coupon</a>
+
+  <table>
+    <tr><td>Pro plan</td><td>$49.99</td></tr>
+    <tr><td>Tax</td><td>$4.00</td></tr>
+  </table>
+
+  <iframe src="https://payments.example.com/embed"></iframe>
+
+  <video autoplay src="promo.mp4"></video>
+
+  <script>function goHome(){}function openCart(){}function applyCoupon(){}</script>
+</body>
+</html>
