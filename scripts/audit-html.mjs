@@ -374,9 +374,9 @@ export function auditSource(src, filename) {
 
     // autofocus
     if (hasAttr(n, 'autofocus')) {
-      add('autofocus', n, '2.4.3 Focus Order (A) / 3.2.1 On Focus (A)', 'warning', 'autofix',
-        'autofocus yanks focus on load — disorienting for screen-reader and keyboard users',
-        'remove autofocus; move focus programmatically only in response to user action');
+      add('autofocus', n, '2.4.3 Focus Order (A) / 3.2.1 On Focus (A)', 'warning', 'decision',
+        'autofocus yanks focus on load — disorienting for screen-reader and keyboard users. Exception: inside a modal dialog, moving focus into the dialog on open is correct practice',
+        'if page-load content: remove autofocus and move focus only in response to user action; if inside a modal, this is fine — dismiss the finding');
     }
 
     // marquee/blink
