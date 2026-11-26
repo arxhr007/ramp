@@ -30,12 +30,6 @@ const VALID_ROLES = new Set([
   'tablist', 'tabpanel', 'term', 'textbox', 'timer', 'toolbar', 'tooltip', 'tree', 'treegrid', 'treeitem',
 ]);
 
-function lineOf(src, idx) {
-  let line = 1;
-  for (let i = 0; i < idx && i < src.length; i++) if (src[i] === '\n') line++;
-  return line;
-}
-
 function parseAttrs(inner) {
   const attrs = {};
   let hasSpread = false;
@@ -65,6 +59,15 @@ function parseTree(src) {
   const root = { tag: '#root', attrs: {}, children: [], line: 0, parent: null, openEnd: 0, closeStart: src.length };
   const stack = [root];
   const tagRe = /<\/?[a-zA-Z][^<>]*?>/g;
+  // incremental line tracking — tags are processed in document order, so counting
+  // newlines only between consecutive matches keeps parsing O(n) instead of O(n²)
+  let curIdx = 0;
+  let curLine = 1;
+  const advanceLine = (idx) => {
+    for (let i = curIdx; i < idx && i < stripped.length; i++) if (stripped[i] === '\n') curLine++;
+    curIdx = Math.max(curIdx, idx);
+    return curLine;
+  };
   let m;
   while ((m = tagRe.exec(stripped))) {
     const raw = m[0];
@@ -90,7 +93,7 @@ function parseTree(src) {
     const inner = raw.slice(raw.indexOf(tag) + tag.length, raw.length - (/\/\s*>$/.test(raw) ? 2 : 1));
     const { attrs, hasSpread } = parseAttrs(inner);
     const node = {
-      tag, attrs, hasSpread, children: [], line: lineOf(stripped, m.index),
+      tag, attrs, hasSpread, children: [], line: advanceLine(m.index),
       parent: stack[stack.length - 1], openEnd: tagEnd, closeStart: selfClose ? tagEnd : stripped.length,
     };
     node.parent.children.push(node);
@@ -410,16 +413,18 @@ export function auditSource(src, filename) {
       }
       prev = Math.max(prev, level);
     }
-    for (const n of nodes) {
-      if (n.tag === 'table') {
-        const descendants = allNodes(n);
-        const hasTh = descendants.some((c) => c.tag === 'th');
-        const hasTd = descendants.some((c) => c.tag === 'td');
-        if (hasTd && !hasTh) {
-          add('table-no-headers', n, '1.3.1 Info and Relationships (A)', 'error', 'decision',
-            'data table has no <th> header cells — screen readers cannot announce row/column context',
-            'mark headers as <th scope="col"> / <th scope="row">; if a layout table, use CSS layout instead');
-        }
+  }
+
+  // tables are component-local — checked for fragments and documents alike
+  for (const n of nodes) {
+    if (n.tag === 'table') {
+      const descendants = allNodes(n);
+      const hasTh = descendants.some((c) => c.tag === 'th');
+      const hasTd = descendants.some((c) => c.tag === 'td');
+      if (hasTd && !hasTh) {
+        add('table-no-headers', n, '1.3.1 Info and Relationships (A)', 'error', 'decision',
+          'data table has no <th> header cells — screen readers cannot announce row/column context',
+          'mark headers as <th scope="col"> / <th scope="row">; if a layout table, use CSS layout instead');
       }
     }
   }
