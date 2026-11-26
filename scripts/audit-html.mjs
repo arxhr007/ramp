@@ -39,7 +39,7 @@ function lineOf(src, idx) {
 function parseAttrs(inner) {
   const attrs = {};
   let hasSpread = false;
-  const re = /\{[^}]*\}|([\w:.-]+)(\s*=\s*("([^"]*)"|'([^']*)'|([^\s>"']+)))?/g;
+  const re = /\{[^}]*\}|([\w:.@-]+)(\s*=\s*("([^"]*)"|'([^']*)'|([^\s>"']+)))?/g;
   let m;
   while ((m = re.exec(inner))) {
     if (m[0].startsWith('{')) { hasSpread = true; continue; }
@@ -302,7 +302,7 @@ export function auditSource(src, filename) {
     }
 
     // divsoup click handlers
-    if (!INTERACTIVE_TAGS.has(t) && hasAttr(n, 'onclick', '@click', 'v-on:click')) {
+    if (!INTERACTIVE_TAGS.has(t) && hasAttr(n, 'onclick', '@click', 'v-on:click', 'on:click')) {
       const role = attr(n, 'role');
       if (!(role === 'button' && hasAttr(n, 'tabindex'))) {
         add('divsoup-click', n, '2.1.1 Keyboard (A) / 4.1.2 (A)', 'error', 'decision',
